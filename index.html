@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smooth Dashboard - Neon + Railway</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .card { 
+            background: rgba(255,255,255,0.1); 
+            backdrop-filter: blur(20px); 
+            border-radius: 20px; 
+            padding: 2rem; 
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .sensor { font-size: 3rem; font-weight: bold; margin: 1rem 0; }
+        button { 
+            background: #ff6b6b; 
+            border: none; 
+            padding: 1rem 2rem; 
+            border-radius: 50px; 
+            color: white; 
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        button:hover { background: #ff5252; transform: scale(1.05); }
+        .data-list { list-style: none; }
+        .data-list li { 
+            background: rgba(255,255,255,0.1); 
+            margin: 0.5rem 0; 
+            padding: 1rem; 
+            border-radius: 10px;
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+        }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+        .loading { text-align: center; font-size: 1.2rem; }
+        @media (max-width: 768px) { .dashboard { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; margin-bottom: 3rem; font-size: 3rem;">
+            🚀 Smooth Instrumentation Dashboard
+        </h1>
+        <div class="dashboard">
+            <div class="card">
+                <h2>📊 Live Sensors</h2>
+                <div id="sensors">
+                    <div class="sensor" id="temp">23.4°C</div>
+                    <div class="sensor" id="pressure">1013 hPa</div>
+                    <div class="sensor" id="humidity">58%</div>
+                </div>
+                <button onclick="updateSensors()">🔄 Update Sensors</button>
+            </div>
+            
+            <div class="card">
+                <h2>💾 Database Logs (Neon/Railway)</h2>
+                <div id="logs" class="loading">Click "Fetch Data" to load...</div>
+                <button onclick="fetchDatabaseData()">📡 Fetch Data</button>
+                <button onclick="addData()">➕ Add Reading</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate smooth sensor updates (60fps)
+        let sensorInterval;
+        function updateSensors() {
+            clearInterval(sensorInterval);
+            sensorInterval = setInterval(() => {
+                document.getElementById('temp').textContent = 
+                    (23 + Math.sin(Date.now() * 0.001) * 5).toFixed(1) + '°C';
+                document.getElementById('pressure').textContent = 
+                    (1013 + Math.random() * 10).toFixed(0) + ' hPa';
+                document.getElementById('humidity').textContent = 
+                    (50 + Math.random() * 20).toFixed(0) + '%';
+            }, 1000/60); // 60fps smooth!
+        }
+
+        // Database simulation (Neon/Railway API)
+        const mockData = [];
+        function fetchDatabaseData() {
+            const logs = document.getElementById('logs');
+            logs.innerHTML = '<div class="loading">Loading from Neon DB...</div>';
+            
+            // Simulate API call (200ms)
+            setTimeout(() => {
+                logs.innerHTML = mockData.length ? 
+                    mockData.map((item, i) => 
+                        `<li style="animation-delay: ${i*0.1}s">
+                            ${item.timestamp}: Temp=${item.temp}°C, Press=${item.press}hPa
+                        </li>`
+                    ).join('') : 
+                    '<li>No data yet! Add some readings 👆</li>';
+            }, 200);
+        }
+
+        function addData() {
+            const temp = (23 + Math.random() * 10).toFixed(1);
+            const press = (1000 + Math.random() * 20).toFixed(0);
+            mockData.push({
+                timestamp: new Date().toLocaleTimeString(),
+                temp, press
+            });
+            document.getElementById('logs').innerHTML += 
+                `<li style="animation-delay: 0s">
+                    ${new Date().toLocaleTimeString()}: Temp=${temp}°C, Press=${press}hPa (NEW!)
+                </li>`;
+        }
+
+        // Auto-start smooth animations
+        updateSensors();
+        fetchDatabaseData();
+    </script>
+</body>
+</html>
